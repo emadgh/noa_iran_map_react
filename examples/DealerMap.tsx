@@ -1,14 +1,15 @@
 "use client";
 import React,{useState} from 'react';
-import {IranMap,findIranCities,type IranCityMarker} from '../src';
-// These are example city-center markers, not actual dealers.
-const markers: IranCityMarker[] = ['مشهد','تهران','ارومیه','بندر انزلی','دزفول','کاشمر','شیراز','اصفهان','بندرعباس'].flatMap(name=>{
-    const city=findIranCities(name)[0];
-    return city?[{id:city.id,cityId:city.id,label:city.name,description:'نقطه نمونه؛ نمایندگی واقعی نیست'}]:[];
-});
-export default function DealerMap(){
+import {IranMap} from 'noa-iran-map-react/map';
+import type {IranCity,IranCityMarker} from 'noa-iran-map-react/map';
+
+// Feed only published markers and matching city records from server props.
+export default function DealerMap({markers,cities}:{markers:readonly IranCityMarker[];cities:readonly IranCity[]}){
     const [selected,setSelected]=useState<string>();
-    return <IranMap markers={markers} showCities={false} showProvinceList={false}
-        selectedMarkerId={selected} onMarkerSelect={m=>setSelected(m.id)}
-        backgroundColor="#e5e5e5" provinceStroke="#fff" markerColor="#292929"/>;
+    return <IranMap cities={cities} markers={markers} showProvinceCapitals showCities={false}
+        showProvinceList={false} selectedMarkerId={selected}
+        onMarkerSelect={marker=>setSelected(marker.id)}
+        backgroundColor="#e7e7e5" provinceStroke="#fff" capitalColor="#999"
+        markerColor="#292929" markerSize={5.5} markerEffect="pulse"
+        pulse={{durationMs:2400,scale:2.4,opacity:.34}}/>;
 }
