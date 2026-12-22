@@ -1,4 +1,3 @@
-import {iranCities} from './data/cities';
 import type {IranCity, IranCityMarker} from './types';
 export const IRAN_MAP_WIDTH = 654.51147;
 export const IRAN_MAP_HEIGHT = 593.71021;
@@ -11,16 +10,7 @@ export function projectIranCoordinates(latitude: number, longitude: number) {
         y: (mercator(north) - mercator(latitude)) / (mercator(north) - mercator(south)) * IRAN_MAP_HEIGHT,
     };
 }
-function normalize(value: string) {
-    return value.normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c\u200f\u200e\u064b-\u065f]/g,'').toLowerCase();
-}
-const cityById = new Map(iranCities.map(city => [city.id, city]));
-export function findIranCities(name: string, provinceCode?: string): readonly IranCity[] {
-    const query = normalize(name);
-    if (!query) return [];
-    return iranCities.filter(city => (!provinceCode || city.provinceCode === provinceCode) && normalize(city.name) === query);
-}
-export function resolveIranMarker(marker: IranCityMarker) {
+export function resolveIranMarker(marker: IranCityMarker, cityById: ReadonlyMap<string,IranCity>) {
     const city = marker.cityId ? cityById.get(marker.cityId) : undefined;
     const hasExact = marker.latitude !== undefined || marker.longitude !== undefined;
     const point = hasExact

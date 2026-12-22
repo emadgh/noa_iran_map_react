@@ -1,30 +1,17 @@
-// rollup.config.js
 import resolve from 'rollup-plugin-node-resolve';
 import commonjs from 'rollup-plugin-commonjs';
 import typescript from '@rollup/plugin-typescript';
 import postcss from 'rollup-plugin-postcss';
-import { terser } from 'rollup-plugin-terser';
+import {terser} from 'rollup-plugin-terser';
 
-export default {
-    input: 'src/index.ts', // Entry point
+// Independent graphs guarantee that the client /map bundle never includes /data.
+const entry=(name,css=false,client=false)=>({
+    input:`src/${name}.ts`,
     output: [
-        {
-            file: 'dist/index.js', // Output file
-            format: 'cjs', // CommonJS format for Node.js
-            sourcemap: true,
-        },
-        {
-            file: 'dist/index.esm.js', // ES module format
-            format: 'esm', // ES module format
-            sourcemap: true,
-        },
+        {file:`dist/${name}.js`,format:'cjs',sourcemap:true,...(client?{banner:'"use client";'}:{})},
+        {file:`dist/${name}.esm.mjs`,format:'esm',sourcemap:true,...(client?{banner:'"use client";'}:{})},
     ],
-    plugins: [
-        resolve(), // Resolve node modules
-        commonjs(), // Convert CommonJS to ES6
-        postcss({ extract: true }), // Process CSS
-        typescript(), // Compile TypeScript
-        terser({numWorkers: 1}), // Minify the output
-    ],
-    external: ['react', 'react-dom'], // Treat react and react-dom as external dependencies
-};
+    plugins:[resolve(),commonjs(),...(css?[postcss({extract:true})]:[]),typescript(),terser({numWorkers:1,compress:{directives:false}})],
+    external:['react','react-dom'],
+});
+export default [entry('index',true),entry('map',true,true),entry('data')];
