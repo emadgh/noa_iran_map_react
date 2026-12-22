@@ -4,7 +4,7 @@ const data=require('../dist/data.js');
 const names=['مشهد','تهران','کاشمر','تبریز','ارومیه','دزفول','بندر انزلی','شیراز','اصفهان','بندرعباس','زاهدان','کیش'];
 const markers=names.flatMap((name,i)=>{
     const city=data.findIranCities(name)[0];if(!city)return [];
-    const marker=data.resolveCityMarker({id:'sample-'+i,cityId:city.id,label:i===0?'مشهد · خانه‌من':name,description:i===0?'دفتر مرکزی (نمونه آزمایشی)':'نمایندگی فرضی (نمونه آزمایشی)',...(i===0?{color:'#b58a34',shape:'star',effect:'beacon',size:8,pulse:{durationMs:3300,scale:2.2,opacity:.48}}:i===2?{shape:'diamond',size:5.5}:i===5?{shape:'pin',size:5.5}:{})});
+    const marker=data.resolveCityMarker({id:'sample-'+i,cityId:city.id,label:i===0?'مشهد · دفتر مرکزی':name,description:i===0?'دفتر مرکزی (نمونه آزمایشی)':'نمایندگی فرضی (نمونه آزمایشی)',...(i===0?{color:'#b58a34',shape:'star',effect:'beacon',size:8,pulse:{durationMs:3300,scale:2.2,opacity:.48}}:i===2?{shape:'diamond',size:5.5}:i===5?{shape:'pin',size:5.5}:{})});
     return marker?[marker]:[];
 });
 const publicData={markers,cities:data.citiesForMarkers(markers)};
@@ -27,7 +27,7 @@ function App(){
  const [selected,setSelected]=React.useState(null);
  const e=React.createElement;
  return e(React.Fragment,null,
-  e('div',{className:'heading'},e('div',null,e('h1',null,'نقشه نمایندگی‌های خانه‌من'),e('p',null,'مراکز استان، نمایندگی‌های فعال، و نشانگر قابل سفارشی‌سازی')),e('span',{className:'tag'},'دموی آفلاین · v1.2.0')),
+  e('div',{className:'heading'},e('div',null,e('h1',null,'نقشه تعاملی ایران'),e('p',null,'مراکز استان، نمایندگی‌های فعال، و نشانگر قابل سفارشی‌سازی')),e('span',{className:'tag'},'دموی آفلاین · v1.2.0')),
   e('div',{className:'demo-card'},
    e('div',{className:'topbar'},e('label',null,e('input',{id:'motion',type:'checkbox',checked:motion,onChange:ev=>setMotion(ev.target.checked)}),'افکت پالس'),e('label',null,e('input',{id:'capitals',type:'checkbox',checked:capitals,onChange:ev=>setCapitals(ev.target.checked)}),'مراکز استان'),e('span',{className:'legend'},e('i',{className:'dot hq'}),'دفتر مرکزی'),e('span',{className:'legend'},e('i',{className:'dot'}),'نمایندگی فرضی'),capitals&&e('span',{className:'legend'},e('i',{className:'dot city'}),'مرکز استان بدون نشانگر'),e('span',{className:'demo-count'},'۳۱ استان · '+markers.length.toLocaleString('fa-IR')+' نشانگر نمونه')),
    e(IranMap,{markers,cities,showProvinceCapitals:capitals,showProvinceList:false,showSelection:false,backgroundColor:'#e1e1df',markerColor:'#292929',markerSize:5.5,capitalColor:'#939393',markerEffect:'pulse',pulse:{durationMs:2400,scale:2.5,opacity:.36},animateMarkers:motion,onCitySelect:city=>setSelected({title:city.name,text:'مرکز استان؛ بدون نشانگر نمایندگی در داده آزمایشی'}),onMarkerSelect:marker=>setSelected({title:marker.label,text:marker.description})}),
