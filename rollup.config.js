@@ -1,7 +1,7 @@
 // rollup.config.js
 import resolve from 'rollup-plugin-node-resolve';
 import commonjs from 'rollup-plugin-commonjs';
-import typescript from 'rollup-plugin-typescript2';
+import typescript from '@rollup/plugin-typescript';
 import postcss from 'rollup-plugin-postcss';
 import { terser } from 'rollup-plugin-terser';
 
@@ -24,7 +24,7 @@ export default {
         commonjs(), // Convert CommonJS to ES6
         postcss({ extract: true }), // Process CSS
         typescript(), // Compile TypeScript
-        terser(), // Minify the output
+        terser({numWorkers: 1}), // Minify the output
     ],
     external: ['react', 'react-dom'], // Treat react and react-dom as external dependencies
 };

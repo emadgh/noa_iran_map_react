@@ -1,0 +1,31 @@
+const assert = require('node:assert/strict');
+const React = require('react');
+const {renderToStaticMarkup} = require('react-dom/server');
+const {IranMap,iranCities,findIranCities,projectIranCoordinates,IRAN_MAP_WIDTH,IRAN_MAP_HEIGHT} = require('../dist/index.js');
+assert.equal(iranCities.length,1118);
+assert.equal(new Set(iranCities.map(c=>c.id)).size,iranCities.length);
+assert.equal(new Set(iranCities.map(c=>c.provinceCode)).size,31);
+for(const c of iranCities){
+    const p=projectIranCoordinates(c.latitude,c.longitude);
+    assert(p && p.x>=0 && p.x<=IRAN_MAP_WIDTH && p.y>=0 && p.y<=IRAN_MAP_HEIGHT,c.name);
+}
+for(const n of ['تهران','مشهد','کاشمر','دزفول','ارومیه','بندر انزلی','قشم','کیش']) assert(findIranCities(n).length,n);
+assert.deepEqual(findIranCities('كاشمر'),findIranCities('کاشمر'));
+assert.equal(findIranCities('بندر‌انزلی')[0].name,'بندر انزلی');
+assert.equal(projectIranCoordinates(NaN,52),undefined);
+assert.equal(projectIranCoordinates(50,52),undefined);
+const tehran=findIranCities('تهران','IR-07')[0], mashhad=findIranCities('مشهد','IR-30')[0];
+assert(projectIranCoordinates(mashhad.latitude,mashhad.longitude).x>projectIranCoordinates(tehran.latitude,tehran.longitude).x);
+const markers=[{id:'example',cityId:tehran.id,label:'نمایندگی آزمایشی',description:'این فقط نمونه است'},{id:'unknown',cityId:'does-not-exist'},{id:'exact',latitude:36.3,longitude:59.6,label:'نقطه دقیق'}];
+const render=props=>renderToStaticMarkup(React.createElement(IranMap,props));
+const html=render({data:{'IR-07':5,'IR-30':3},markers,showCities:true,showProvinceList:false,selectedMarkerId:'example'});
+assert.equal((html.match(/data-province-code=/g)||[]).length,31);
+assert.equal((html.match(/data-city-id=/g)||[]).length,1118);
+assert.equal((html.match(/data-marker-id=/g)||[]).length,2);
+assert(html.includes('نمایندگی آزمایشی')&&html.includes('این فقط نمونه است'));
+assert(!html.includes('data-marker-id="unknown"'));
+assert(!html.includes('dangerouslySetInnerHTML'));
+assert(!render({}).includes('data-city-id='));
+assert.equal((render({data:{'IR-32':3},showListValue:true}).match(/data-province-code=/g)||[]).length,31);
+assert(render({locale:'en',markers}).includes('Map of Iran'));
+console.log('PASS: 31 provinces, 1118 distinct city centers, geographic projection, SSR, markers, invalid inputs, original props and language.');
